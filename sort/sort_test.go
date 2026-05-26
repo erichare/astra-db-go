@@ -125,6 +125,19 @@ func TestLexicalSortJSON(t *testing.T) {
 	}
 }
 
+// TestHybridSortJSON verifies hybrid sort JSON.
+func TestHybridSortJSON(t *testing.T) {
+	s := sort.Hybrid("find books about space")
+	got, err := serdes.Serialize(s, serdes.TargetCollection)
+	if err != nil {
+		t.Fatalf("serdes.Serialize error: %v", err)
+	}
+	expected := `{"$hybrid":"find books about space"}`
+	if string(got) != expected {
+		t.Errorf("got %s, want %s", string(got), expected)
+	}
+}
+
 // TestRawMapSortJSON verifies that S (raw map) produces valid JSON.
 func TestRawMapSortJSON(t *testing.T) {
 	s := sort.S{"$vector": []float32{0.1, 0.2, 0.3}}

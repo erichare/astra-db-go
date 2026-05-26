@@ -145,6 +145,14 @@ func Lexical(text string) Sort {
 	return Sort{clauses: []clause{{field: "$lexical", value: text}}}
 }
 
+// Hybrid creates a Sort for hybrid vector and lexical search.
+//
+// The value may be a string used for both vectorize and lexical search, or a
+// map/object with explicit "$vectorize", "$vector", and "$lexical" entries.
+func Hybrid(v any) Sort {
+	return Sort{clauses: []clause{{field: "$hybrid", value: v}}}
+}
+
 // Asc appends an ascending clause and returns the extended Sort.
 func (s Sort) Asc(field string) Sort {
 	s.clauses = append(s.clauses, clause{field: field, value: Ascending})

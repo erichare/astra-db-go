@@ -215,6 +215,24 @@ func (c *Collection) Find(f CollectionFilter, opts ...options.CollectionFindOpti
 	return cursors.NewCollectionFindCursor(f, merged, fetcher, err)
 }
 
+// FindAndRerank returns a cursor for iterating over reranked documents matching the filter.
+//
+// The filter parameter defines criteria for selecting documents. Pass an empty filter.F{}
+// or nil to find and rerank across all documents.
+//
+// Use options to specify hybrid sorting, projection, reranking overrides, limits,
+// and whether scores or the sort vector should be included.
+func (c *Collection) FindAndRerank(f CollectionFilter, opts ...options.CollectionFindAndRerankOption) *cursors.CollectionFindAndRerankCursor {
+	merged, err := options.MergeAndValidate(opts...)
+
+	fetcher := func(ctx context.Context, payload any, opts *options.APIOptions) ([]byte, results.Warnings, *table.LazySchema, error) {
+		cmd := c.newCmdWithMergedOptions("findAndRerank", payload, merged.APIOptions)
+		return cmd.Execute(ctx)
+	}
+
+	return cursors.NewCollectionFindAndRerankCursor(f, merged, fetcher, err)
+}
+
 // endregion
 
 // region Updates

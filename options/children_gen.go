@@ -129,6 +129,19 @@ func (o *CollectionFindOptions) Children() []Validator {
 	return children
 }
 
+// Children implements ChildValidator for CollectionFindAndRerankOptions.
+// Returns all non-nil Validator fields.
+func (o *CollectionFindAndRerankOptions) Children() []Validator {
+	var children []Validator
+	if o.Rerank != nil {
+		children = append(children, o.Rerank)
+	}
+	if o.APIOptions != nil {
+		children = append(children, o.APIOptions)
+	}
+	return children
+}
+
 // Children implements ChildValidator for CollectionInsertManyOptions.
 // Returns all non-nil Validator fields.
 func (o *CollectionInsertManyOptions) Children() []Validator {
@@ -257,6 +270,16 @@ func (o *ListTablesOptions) Children() []Validator {
 	var children []Validator
 	if o.APIOptions != nil {
 		children = append(children, o.APIOptions)
+	}
+	return children
+}
+
+// Children implements ChildValidator for RerankOptions.
+// Returns all non-nil Validator fields.
+func (o *RerankOptions) Children() []Validator {
+	var children []Validator
+	if o.Service != nil {
+		children = append(children, o.Service)
 	}
 	return children
 }

@@ -178,9 +178,54 @@ func (o *IndexingOptions) Validate() error {
 	return nil
 }
 
-type LexicalOptions struct{}
+type LexicalOptions struct {
+	// Enabled controls whether lexical analysis is enabled for the collection.
+	Enabled *bool `json:"enabled,omitempty"`
 
-type RerankOptions struct{}
+	// Analyzer configures lexical analysis. This may be a simple analyzer name or
+	// a provider-specific analyzer definition object.
+	Analyzer any `json:"analyzer,omitempty"`
+}
+
+// SetAnalyzer sets the lexical analyzer configuration.
+func (b *lexicalOptionsBuilder) SetAnalyzer(v any) *lexicalOptionsBuilder {
+	b.setters = append(b.setters, func(o *LexicalOptions) { o.Analyzer = v })
+	return b
+}
+
+type RerankOptions struct {
+	// Enabled controls whether reranking is enabled for the collection.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Service configures the reranking service.
+	Service *RerankServiceOptions `json:"service,omitempty"`
+}
+
+// RerankServiceOptions configures the reranking service.
+type RerankServiceOptions struct {
+	// Provider is the name of the reranking provider which provides the model to use
+	// (e.g., "nvidia").
+	Provider *string `json:"provider,omitempty"`
+
+	// ModelName is the name of the reranking model to use.
+	ModelName *string `json:"modelName,omitempty"`
+
+	// Authentication holds any necessary collection-bound authentication credentials.
+	Authentication map[string]any `json:"authentication,omitempty"`
+
+	// Parameters holds arbitrary parameters that may be required on a per-model or
+	// per-provider basis. Not all providers require parameters.
+	Parameters map[string]any `json:"parameters,omitempty"`
+}
+
+// Validate implements Validator for RerankServiceOptions.
+// Provider and ModelName must both be set or both be unset.
+func (o *RerankServiceOptions) Validate() error {
+	if (o.Provider != nil) != (o.ModelName != nil) {
+		return fmt.Errorf("rerank service: provider and modelName must both be set or both be unset")
+	}
+	return nil
+}
 
 // CollectionInsertOneOptions represents options for inserting a single document.
 // Right now this is empty except for APIOptions, but leaving it here for future-proofing.
@@ -245,6 +290,50 @@ type CollectionFindOptions struct {
 // SetPageState sets the initial page state for pagination.
 func (b *collectionFindOptionsBuilder) SetPageState(pageState string) *collectionFindOptionsBuilder {
 	b.setters = append(b.setters, func(o *CollectionFindOptions) { o.InitialPageState = &pageState })
+	return b
+}
+
+// CollectionFindAndRerankOptions represents options for finding and reranking documents in a collection.
+type CollectionFindAndRerankOptions struct {
+	// Sort specifies the hybrid sort to use for the reranking operation.
+	Sort sort.Sortable `json:"sort,omitempty"`
+
+	// Projection controls which fields are included or excluded in the returned documents.
+	Projection map[string]any `json:"projection,omitempty"`
+
+	// Limit limits the total number of reranked documents returned.
+	Limit *int `json:"limit,omitempty"`
+
+	// HybridLimits limits the number of documents retrieved from each underlying
+	// search source, such as {"$lexical": 10, "$vector": 10}.
+	HybridLimits map[string]int `json:"hybridLimits,omitempty"`
+
+	// RerankOn specifies the document field to use for the reranking step.
+	RerankOn *string `json:"rerankOn,omitempty"`
+
+	// RerankQuery specifies the query text to use for the reranking step.
+	RerankQuery *string `json:"rerankQuery,omitempty"`
+
+	// Rerank configures a per-command reranking service override.
+	Rerank *RerankServiceOptions `json:"rerank,omitempty"`
+
+	// IncludeScores controls whether reranking scores are included in the results.
+	IncludeScores *bool `json:"includeScores,omitempty"`
+
+	// IncludeSortVector controls whether the sort vector is included in the response.
+	IncludeSortVector *bool `json:"includeSortVector,omitempty"`
+
+	// InitialPageState is used for pagination to fetch the next page of results.
+	InitialPageState *string `json:"pageState,omitempty"`
+
+	// APIOptions overrides API-level settings (token, timeout, headers, etc.)
+	// for this command. These are merged into the Client→DB→Collection→Command hierarchy.
+	APIOptions *APIOptions `json:"-"`
+}
+
+// SetPageState sets the initial page state for pagination.
+func (b *collectionFindAndRerankOptionsBuilder) SetPageState(pageState string) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.InitialPageState = &pageState })
 	return b
 }
 

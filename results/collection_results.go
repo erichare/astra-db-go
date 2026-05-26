@@ -115,6 +115,32 @@ type IndexingDefinition struct {
 	Deny []string `json:"deny,omitempty"`
 }
 
-type LexicalDefinition struct{}
+type LexicalDefinition struct {
+	// Enabled indicates whether lexical analysis is enabled for the collection.
+	Enabled *bool `json:"enabled,omitempty"`
 
-type RerankDefinition struct{}
+	// Analyzer is the lexical analyzer configuration.
+	Analyzer any `json:"analyzer,omitempty"`
+}
+
+type RerankDefinition struct {
+	// Enabled indicates whether reranking is enabled for the collection.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Service is the reranking service definition.
+	Service *RerankServiceDefinition `json:"service,omitempty"`
+}
+
+type RerankServiceDefinition struct {
+	// Provider is the reranking provider name.
+	Provider *string `json:"provider,omitempty"`
+
+	// ModelName is the reranking model name.
+	ModelName *string `json:"modelName,omitempty"`
+
+	// Authentication contains service authentication configuration.
+	Authentication map[string]any `json:"authentication,omitempty"`
+
+	// Parameters contains additional service parameters.
+	Parameters map[string]any `json:"parameters,omitempty"`
+}

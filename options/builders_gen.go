@@ -791,6 +791,126 @@ func (b *collectionFindOptionsBuilder) SetAPIOptions(v ...Builder[APIOptions]) *
 	return b
 }
 
+// CollectionFindAndRerankOption configures a CollectionFindAndRerank operation.
+// You can use the fluent-style builder or a pointer to [CollectionFindAndRerankOptions] interchangeably.
+//
+// Example using the fluent builder ([CollectionFindAndRerank]):
+//
+//	// No need to use pointer for builder; the builder handles that for you.
+//	opts := options.CollectionFindAndRerank().SetLimit(42)
+//
+// Example using a pointer to [CollectionFindAndRerankOptions] without the fluent builder:
+//
+//	opts := &options.CollectionFindAndRerankOptions{Limit: ptr.To(42)}
+type CollectionFindAndRerankOption = Builder[CollectionFindAndRerankOptions]
+
+// Setters implements Builder[CollectionFindAndRerankOptions] allowing the raw struct to be
+// passed directly to methods that accept ...Builder[CollectionFindAndRerankOptions].
+func (o *CollectionFindAndRerankOptions) Setters() []func(*CollectionFindAndRerankOptions) {
+	return NoopBuilder(o)
+}
+
+// Validate implements Validator for CollectionFindAndRerankOptions.
+func (o *CollectionFindAndRerankOptions) Validate() error { return nil }
+
+// collectionFindAndRerankOptionsBuilder is a builder for CollectionFindAndRerankOptions.
+type collectionFindAndRerankOptionsBuilder struct {
+	setters []func(*CollectionFindAndRerankOptions)
+}
+
+// CollectionFindAndRerank creates a new builder for [CollectionFindAndRerankOptions].
+func CollectionFindAndRerank() *collectionFindAndRerankOptionsBuilder {
+	return &collectionFindAndRerankOptionsBuilder{}
+}
+
+// Setters implements Builder[CollectionFindAndRerankOptions].
+func (b *collectionFindAndRerankOptionsBuilder) Setters() []func(*CollectionFindAndRerankOptions) {
+	return b.setters
+}
+
+// SetSort sets the Sort option.
+// Sort specifies the hybrid sort to use for the reranking operation.
+func (b *collectionFindAndRerankOptionsBuilder) SetSort(v sort.Sortable) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.Sort = v })
+	return b
+}
+
+// SetProjection sets the Projection option.
+// Projection controls which fields are included or excluded in the returned documents.
+func (b *collectionFindAndRerankOptionsBuilder) SetProjection(v map[string]any) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.Projection = v })
+	return b
+}
+
+// SetLimit sets the Limit option.
+// Limit limits the total number of reranked documents returned.
+func (b *collectionFindAndRerankOptionsBuilder) SetLimit(v int) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.Limit = &v })
+	return b
+}
+
+// SetHybridLimits sets the HybridLimits option.
+// HybridLimits limits the number of documents retrieved from each underlying
+// search source, such as {"$lexical": 10, "$vector": 10}.
+func (b *collectionFindAndRerankOptionsBuilder) SetHybridLimits(v map[string]int) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.HybridLimits = v })
+	return b
+}
+
+// SetRerankOn sets the RerankOn option.
+// RerankOn specifies the document field to use for the reranking step.
+func (b *collectionFindAndRerankOptionsBuilder) SetRerankOn(v string) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.RerankOn = &v })
+	return b
+}
+
+// SetRerankQuery sets the RerankQuery option.
+// RerankQuery specifies the query text to use for the reranking step.
+func (b *collectionFindAndRerankOptionsBuilder) SetRerankQuery(v string) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.RerankQuery = &v })
+	return b
+}
+
+// SetRerank sets the Rerank option.
+// Rerank configures a per-command reranking service override.
+func (b *collectionFindAndRerankOptionsBuilder) SetRerank(v ...Builder[RerankServiceOptions]) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) {
+		o.Rerank = Merge(v...)
+	})
+	return b
+}
+
+// SetIncludeScores sets the IncludeScores option.
+// IncludeScores controls whether reranking scores are included in the results.
+func (b *collectionFindAndRerankOptionsBuilder) SetIncludeScores(v bool) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.IncludeScores = &v })
+	return b
+}
+
+// SetIncludeSortVector sets the IncludeSortVector option.
+// IncludeSortVector controls whether the sort vector is included in the response.
+func (b *collectionFindAndRerankOptionsBuilder) SetIncludeSortVector(v bool) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.IncludeSortVector = &v })
+	return b
+}
+
+// SetInitialPageState sets the InitialPageState option.
+// InitialPageState is used for pagination to fetch the next page of results.
+func (b *collectionFindAndRerankOptionsBuilder) SetInitialPageState(v string) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) { o.InitialPageState = &v })
+	return b
+}
+
+// SetAPIOptions sets the APIOptions option.
+// APIOptions overrides API-level settings (token, timeout, headers, etc.)
+// for this command. These are merged into the Client→DB→Collection→Command hierarchy.
+func (b *collectionFindAndRerankOptionsBuilder) SetAPIOptions(v ...Builder[APIOptions]) *collectionFindAndRerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *CollectionFindAndRerankOptions) {
+		o.APIOptions = Merge(v...)
+	})
+	return b
+}
+
 // CollectionInsertManyOption configures a CollectionInsertMany operation.
 // You can use the fluent-style builder or a pointer to [CollectionInsertManyOptions] interchangeably.
 //
@@ -1813,6 +1933,13 @@ func (b *lexicalOptionsBuilder) Setters() []func(*LexicalOptions) {
 	return b.setters
 }
 
+// SetEnabled sets the Enabled option.
+// Enabled controls whether lexical analysis is enabled for the collection.
+func (b *lexicalOptionsBuilder) SetEnabled(v bool) *lexicalOptionsBuilder {
+	b.setters = append(b.setters, func(o *LexicalOptions) { o.Enabled = &v })
+	return b
+}
+
 // ListCollectionNamesOption configures a ListCollectionNames operation.
 // You can use the fluent-style builder or a pointer to [ListCollectionNamesOptions] interchangeably.
 //
@@ -2133,6 +2260,86 @@ func Rerank() *rerankOptionsBuilder {
 // Setters implements Builder[RerankOptions].
 func (b *rerankOptionsBuilder) Setters() []func(*RerankOptions) {
 	return b.setters
+}
+
+// SetEnabled sets the Enabled option.
+// Enabled controls whether reranking is enabled for the collection.
+func (b *rerankOptionsBuilder) SetEnabled(v bool) *rerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankOptions) { o.Enabled = &v })
+	return b
+}
+
+// SetService sets the Service option.
+// Service configures the reranking service.
+func (b *rerankOptionsBuilder) SetService(v ...Builder[RerankServiceOptions]) *rerankOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankOptions) {
+		o.Service = Merge(v...)
+	})
+	return b
+}
+
+// RerankServiceOption configures a RerankService operation.
+// You can use the fluent-style builder or a pointer to [RerankServiceOptions] interchangeably.
+//
+// Example using the fluent builder ([RerankService]):
+//
+//	// No need to use pointer for builder; the builder handles that for you.
+//	opts := options.RerankService().SetProvider("value")
+//
+// Example using a pointer to [RerankServiceOptions] without the fluent builder:
+//
+//	opts := &options.RerankServiceOptions{Provider: ptr.To("value")}
+type RerankServiceOption = Builder[RerankServiceOptions]
+
+// Setters implements Builder[RerankServiceOptions] allowing the raw struct to be
+// passed directly to methods that accept ...Builder[RerankServiceOptions].
+func (o *RerankServiceOptions) Setters() []func(*RerankServiceOptions) {
+	return NoopBuilder(o)
+}
+
+// rerankServiceOptionsBuilder is a builder for RerankServiceOptions.
+type rerankServiceOptionsBuilder struct {
+	setters []func(*RerankServiceOptions)
+}
+
+// RerankService creates a new builder for [RerankServiceOptions].
+func RerankService() *rerankServiceOptionsBuilder {
+	return &rerankServiceOptionsBuilder{}
+}
+
+// Setters implements Builder[RerankServiceOptions].
+func (b *rerankServiceOptionsBuilder) Setters() []func(*RerankServiceOptions) {
+	return b.setters
+}
+
+// SetProvider sets the Provider option.
+// Provider is the name of the reranking provider which provides the model to use
+// (e.g., "nvidia").
+func (b *rerankServiceOptionsBuilder) SetProvider(v string) *rerankServiceOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankServiceOptions) { o.Provider = &v })
+	return b
+}
+
+// SetModelName sets the ModelName option.
+// ModelName is the name of the reranking model to use.
+func (b *rerankServiceOptionsBuilder) SetModelName(v string) *rerankServiceOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankServiceOptions) { o.ModelName = &v })
+	return b
+}
+
+// SetAuthentication sets the Authentication option.
+// Authentication holds any necessary collection-bound authentication credentials.
+func (b *rerankServiceOptionsBuilder) SetAuthentication(v map[string]any) *rerankServiceOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankServiceOptions) { o.Authentication = v })
+	return b
+}
+
+// SetParameters sets the Parameters option.
+// Parameters holds arbitrary parameters that may be required on a per-model or
+// per-provider basis. Not all providers require parameters.
+func (b *rerankServiceOptionsBuilder) SetParameters(v map[string]any) *rerankServiceOptionsBuilder {
+	b.setters = append(b.setters, func(o *RerankServiceOptions) { o.Parameters = v })
+	return b
 }
 
 // SerdesOption configures a Serdes operation.

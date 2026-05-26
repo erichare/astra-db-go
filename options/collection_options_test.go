@@ -144,6 +144,114 @@ func TestVectorServiceOptionsValidation(t *testing.T) {
 	}
 }
 
+func TestRerankServiceOptionsValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		opts    options.CreateCollectionOption
+		wantErr bool
+	}{
+		{
+			name: "both provider and modelName set",
+			opts: options.CreateCollection().SetRerank(
+				options.Rerank().SetService(
+					options.RerankService().SetProvider("nvidia").SetModelName("nvidia/llama-3.2-nv-rerankqa-1b-v2"),
+				),
+			),
+			wantErr: false,
+		},
+		{
+			name: "neither provider nor modelName set",
+			opts: options.CreateCollection().SetRerank(
+				options.Rerank().SetService(
+					options.RerankService(),
+				),
+			),
+			wantErr: false,
+		},
+		{
+			name: "provider only",
+			opts: options.CreateCollection().SetRerank(
+				options.Rerank().SetService(
+					options.RerankService().SetProvider("nvidia"),
+				),
+			),
+			wantErr: true,
+		},
+		{
+			name: "modelName only",
+			opts: options.CreateCollection().SetRerank(
+				options.Rerank().SetService(
+					options.RerankService().SetModelName("nvidia/llama-3.2-nv-rerankqa-1b-v2"),
+				),
+			),
+			wantErr: true,
+		},
+		{
+			name: "no service at all",
+			opts: options.CreateCollection().SetRerank(
+				options.Rerank().SetEnabled(true),
+			),
+			wantErr: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := options.MergeAndValidate(tt.opts)
+			if tt.wantErr && err == nil {
+				t.Errorf("options.MergeAndValidate(): was expecting error. Got: %v", err)
+			} else if !tt.wantErr && err != nil {
+				t.Errorf("options.MergeAndValidate(): wasn't expecting error. Got: %v", err)
+			}
+		})
+	}
+}
+
+func TestCollectionLexicalAndRerankOptionsSerialization(t *testing.T) {
+	opts, err := options.MergeAndValidate(
+		options.CreateCollection().
+			SetLexical(options.Lexical().SetEnabled(true).SetAnalyzer("standard")).
+			SetRerank(
+				options.Rerank().
+					SetEnabled(true).
+					SetService(
+						options.RerankService().
+							SetProvider("nvidia").
+							SetModelName("nvidia/llama-3.2-nv-rerankqa-1b-v2").
+							SetAuthentication(map[string]any{"providerKey": "rk"}).
+							SetParameters(map[string]any{"truncate": "END"}),
+					),
+			),
+	)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	b, err := json.Marshal(opts)
+	if err != nil {
+		t.Fatalf("json.Marshal error: %v", err)
+	}
+
+	var got map[string]any
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatalf("json.Unmarshal error: %v", err)
+	}
+
+	lexical := got["lexical"].(map[string]any)
+	if lexical["enabled"] != true || lexical["analyzer"] != "standard" {
+		t.Fatalf("unexpected lexical options: %#v", lexical)
+	}
+
+	rerank := got["rerank"].(map[string]any)
+	if rerank["enabled"] != true {
+		t.Fatalf("unexpected rerank enabled: %#v", rerank)
+	}
+	service := rerank["service"].(map[string]any)
+	if service["provider"] != "nvidia" || service["modelName"] != "nvidia/llama-3.2-nv-rerankqa-1b-v2" {
+		t.Fatalf("unexpected rerank service: %#v", service)
+	}
+}
+
 func TestDeleteManyOptionsTimeout(t *testing.T) {
 	timeout := 3 * time.Minute
 
@@ -240,6 +348,7 @@ func TestAPIOptionsNotSerialized(t *testing.T) {
 	token := "secret"
 	structs := []any{
 		options.CollectionFindOptions{APIOptions: &options.APIOptions{Token: &token}},
+		options.CollectionFindAndRerankOptions{APIOptions: &options.APIOptions{Token: &token}},
 		options.CollectionUpdateOneOptions{APIOptions: &options.APIOptions{Token: &token}},
 		options.CollectionUpdateManyOptions{APIOptions: &options.APIOptions{Token: &token}},
 		options.CollectionDeleteOneOptions{APIOptions: &options.APIOptions{Token: &token}},
